@@ -1,4 +1,4 @@
 # Status (2026-12-14)
-- Xong: che bằng overlay loại khỏi capture, người dùng đã bấm GIỮ qua CRD; 15s an toàn; tự chạy cùng Windows.
-- Chưa kiểm: mắt thường thấy màn thật đen; ngắt kết nối thật; Start menu/thông báo/màn khoá.
+- Xong: màn ảo + tắt màn thật, người dùng đã GIỮ qua CRD; khôi phục bằng phím tắt và sau khi bị kill đã đo; tự chạy cùng Windows.
+- Chưa kiểm: ngắt kết nối thật; mắt thường thấy màn thật tắt; âm thanh khi màn tắt.
 - Chưa có git remote.

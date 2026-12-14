@@ -1,4 +1,4 @@
-// PrivacyScreen: blacks out the physical monitor while a Chrome Remote Desktop client is connected.
+// PrivacyScreen: turns off the physical monitor while a Chrome Remote Desktop client is connected.
 // Killing the app always restores the screen.
 using System;
 using System.Collections.Generic;
@@ -59,6 +59,7 @@ class App : Form
             "*[System[Provider[@Name='chromoting'] and (EventID=1 or EventID=2)]]"));
         watcher.EventRecordWritten += delegate { BeginInvoke((MethodInvoker)Refresh_); };
         watcher.Enabled = true;
+        VirtualDisplay.Off(); // recover if a previous run died while the monitor was off
         Refresh_();
     }
 
@@ -112,9 +113,9 @@ class App : Form
     void SetBlack(bool on)
     {
         bool ok = true;
-        if (on) ok = overlay.TurnOn(); else overlay.TurnOff();
+        if (on) { if (!black) ok = VirtualDisplay.On() || overlay.TurnOn(); } else { overlay.TurnOff(); VirtualDisplay.Off(); }
         black = on && ok;
-        Log.Write((on ? "screen off" : "screen on") + (ok ? "" : " FAILED"));
+        Log.Write((on ? "screen off" : "screen on") + (ok ? "" : " FAILED") + " [" + VirtualDisplay.Describe() + "]");
         tray.Text = black ? "PrivacyScreen: đang che" : "PrivacyScreen: chờ kết nối";
         if (!black && dialog != null) dialog.Close();
     }
@@ -128,7 +129,7 @@ class App : Form
         var guard = new Thread(delegate()
         {
             // Last resort if the UI thread hangs: process exit restores the screen.
-            if (!answered.WaitOne((ConfirmSeconds + 3) * 1000)) { Log.Write("watchdog exit"); Environment.Exit(1); }
+            if (!answered.WaitOne((ConfirmSeconds + 3) * 1000)) { Log.Write("watchdog exit"); VirtualDisplay.Off(); Environment.Exit(1); }
         });
         guard.IsBackground = true;
         guard.Start();
@@ -145,7 +146,7 @@ class App : Form
         f.Controls.Add(label); f.Controls.Add(keep); f.Controls.Add(undo);
 
         int left = ConfirmSeconds;
-        Action show = delegate { label.Text = "Màn hình thật đang được che đen.\nTự khôi phục sau " + left + " giây nếu bạn không bấm GIỮ."; };
+        Action show = delegate { label.Text = "Màn hình thật đang được tắt.\nTự khôi phục sau " + left + " giây nếu bạn không bấm GIỮ."; };
         var timer = new System.Windows.Forms.Timer { Interval = 1000 };
         timer.Tick += delegate { if (--left <= 0) f.Close(); else show(); };
         bool kept = false;
@@ -186,8 +187,16 @@ class App : Form
     }
 
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
+        // --install-driver <inf> runs elevated; --restore brings the physical monitor back from outside the app.
+        if (args.Length > 0 && args[0] == "--restore") { VirtualDisplay.Off(); Log.Write("manual restore [" + VirtualDisplay.Describe() + "]"); return; }
+        if (args.Length > 1 && args[0] == "--install-driver")
+        {
+            string error = VirtualDisplay.Install(args[1]);
+            Log.Write("install driver: " + (error ?? "ok"));
+            Environment.Exit(error == null ? 0 : 1);
+        }
         bool first;
         using (new Mutex(true, "PrivacyScreen.single", out first))
         {
