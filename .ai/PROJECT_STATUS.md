@@ -1,4 +1,4 @@
 # Status (2026-12-14)
-- Xong: che/khôi phục, 15s an toàn, tự chạy cùng Windows. DXGI/GDI capture vẫn thấy khi đang che (đã đo).
-- Chưa kiểm: người dùng bấm GIỮ qua remote; mắt thường thấy màn hình thật đen; màn khoá / UAC; ngắt kết nối thật.
+- Xong: che bằng overlay loại khỏi capture, người dùng đã bấm GIỮ qua CRD; 15s an toàn; tự chạy cùng Windows.
+- Chưa kiểm: mắt thường thấy màn thật đen; ngắt kết nối thật; Start menu/thông báo/màn khoá.
 - Chưa có git remote.

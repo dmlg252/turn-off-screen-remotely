@@ -1,5 +1,5 @@
 # PrivacyScreen
-Che đen màn hình thật khi có Chrome Remote Desktop (CRD) kết nối. C# 5 / .NET Framework 4.x, một file `src/Program.cs`.
+Che đen màn hình thật khi có Chrome Remote Desktop (CRD) kết nối. C# 5 / .NET Framework 4.x: `src/Program.cs` (tín hiệu, khay, 15s), `src/Overlay.cs` (lớp che).
 
 ## Commands
 - Build (cũng là lệnh kiểm tra): `.\build.ps1` (dừng app trước, nếu không file exe bị khoá)
@@ -8,7 +8,7 @@ Che đen màn hình thật khi có Chrome Remote Desktop (CRD) kết nối. C# 5
 
 ## Gotchas
 - csc có sẵn chỉ hỗ trợ C# 5 (không dùng `$"..."`, `?.`).
-- Che bằng Magnification color effect: chụp màn hình (GDI, DXGI) không thấy, app thoát là tự hết. Phải build x64.
+- Che bằng cửa sổ đen `WDA_EXCLUDEFROMCAPTURE`. KHÔNG dùng Magnification color effect: khi CRD chạy, nó làm đen cả phía remote. Start menu / thông báo / màn khoá / UAC vẫn hiện đè lên lớp che.
 - Tín hiệu: Application log, provider `chromoting`, ID 1 = vào, 2 = ra.
 - Máy này: màn hình không hỗ trợ DDC/CI nên không tắt nguồn màn hình được; đèn nền vẫn sáng.
 

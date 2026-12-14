@@ -1,6 +1,5 @@
 // PrivacyScreen: blacks out the physical monitor while a Chrome Remote Desktop client is connected.
-// The Magnification color effect is applied after screen capture, so the remote side still sees the desktop.
-// Windows drops the effect when the process exits, so killing the app always restores the screen.
+// Killing the app always restores the screen.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
@@ -12,9 +11,6 @@ using System.Windows.Forms;
 
 static class Native
 {
-    [DllImport("Magnification.dll")] public static extern bool MagInitialize();
-    [DllImport("Magnification.dll")] public static extern bool MagUninitialize();
-    [DllImport("Magnification.dll")] public static extern bool MagSetFullscreenColorEffect(float[] matrix5x5);
     [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h, int id, uint mods, uint vk);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("kernel32.dll")] public static extern ulong GetTickCount64();
@@ -41,6 +37,7 @@ class App : Form
     static readonly string ConfirmedFlag = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "confirmed");
 
     readonly NotifyIcon tray = new NotifyIcon();
+    readonly Overlay overlay = new Overlay();
     EventLogWatcher watcher;
     Form dialog;
     bool black, connected, suppressed;
@@ -55,8 +52,6 @@ class App : Form
         tray.ContextMenuStrip = menu;
         tray.Visible = true;
         CreateHandle();
-
-        if (!Native.MagInitialize()) Log.Write("MagInitialize failed");
         // Ctrl+Alt+F12
         if (!Native.RegisterHotKey(Handle, 1, 0x1 | 0x2, 0x7B)) Log.Write("hotkey unavailable");
 
@@ -116,10 +111,8 @@ class App : Form
 
     void SetBlack(bool on)
     {
-        var m = new float[25];
-        m[24] = 1;
-        if (!on) { m[0] = m[6] = m[12] = m[18] = 1; }
-        bool ok = Native.MagSetFullscreenColorEffect(m);
+        bool ok = true;
+        if (on) ok = overlay.TurnOn(); else overlay.TurnOff();
         black = on && ok;
         Log.Write((on ? "screen off" : "screen on") + (ok ? "" : " FAILED"));
         tray.Text = black ? "PrivacyScreen: đang che" : "PrivacyScreen: chờ kết nối";
@@ -189,7 +182,6 @@ class App : Form
     {
         watcher.Dispose();
         SetBlack(false);
-        Native.MagUninitialize();
         tray.Dispose();
     }
 
