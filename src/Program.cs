@@ -189,14 +189,8 @@ class App : Form
     [STAThread]
     static void Main(string[] args)
     {
-        // --install-driver <inf> runs elevated; --restore brings the physical monitor back from outside the app.
+        // --restore brings the physical monitor back from outside the app.
         if (args.Length > 0 && args[0] == "--restore") { VirtualDisplay.Off(); Log.Write("manual restore [" + VirtualDisplay.Describe() + "]"); return; }
-        if (args.Length > 1 && args[0] == "--install-driver")
-        {
-            string error = VirtualDisplay.Install(args[1]);
-            Log.Write("install driver: " + (error ?? "ok"));
-            Environment.Exit(error == null ? 0 : 1);
-        }
         bool first;
         using (new Mutex(true, "PrivacyScreen.single", out first))
         {
